@@ -360,7 +360,7 @@ function purgeOrphans(){let ch=false;
   for(const l of lessons()){const s=S.students[l.studentId];if(s&&s.deleted){put('lessons',{...l,deleted:true,skip:true});ch=true}}
   if(ch)save();}
 function ensureGen(){purgeOrphans();
-  const T=today(),from=addDays(T,-14),to=addDays(T,(S.cfg.weeks||8)*7);let ch=false;
+  const T=today(),m1=T.slice(0,8)+'01',from=m1<addDays(T,-14)?m1:addDays(T,-14),to=addDays(T,(S.cfg.weeks||8)*7);let ch=false;
   for(const s of studs()){
     for(const sl of s.slots||[]){
       let d=sl.from&&sl.from>from?sl.from:from;
@@ -380,6 +380,12 @@ function ensureGen(){purgeOrphans();
   if(ch)save();
 }
 
+function backfillMonth(){
+  if(S.bf1)return;const m1=today().slice(0,8)+'01';
+  for(const s of Object.values(S.students)){if(s.deleted||!s.slots||!s.slots.some(sl=>sl.from&&sl.from>m1))continue;
+    put('students',{...s,slots:s.slots.map(sl=>sl.from&&sl.from>m1?{...sl,from:m1}:sl)})}
+  S.bf1=1;save();
+}
 function migrateIds(){
   let ch=false;
   for(const s of Object.values(S.students)){
@@ -421,7 +427,8 @@ function saveStudent(ns){
   const oldKeys=new Set(live(old)?old.slots.map(slotKey):[]);
   const newKeys=new Set(live(ns)?ns.slots.map(slotKey):[]);
   const reAct=old&&!old.active&&ns.active;
-  ns.slots=ns.slots.map(sl=>{const o=!reAct&&old&&old.slots.find(x=>slotKey(x)===slotKey(sl));return{...sl,from:(o&&o.from)||T}});
+  const startNew=old&&!reAct?T:T.slice(0,8)+'01';
+  ns.slots=ns.slots.map(sl=>{const o=!reAct&&old&&old.slots.find(x=>slotKey(x)===slotKey(sl));return{...sl,from:(o&&o.from)||startNew}});
   put('students',ns);
   const pre='g'+ns.id+'_';
   if(ns.deleted){for(const l of lessons())if(l.studentId===ns.id)put('lessons',{...l,deleted:true,skip:true});S.lastPrice=ns.price;commit();return}
@@ -667,7 +674,6 @@ function studentSheet(id){
      <div class="row"><input type="time" data-sl="time" data-k="${k}" value="${sl.time}"><input type="number" inputmode="numeric" data-sl="dur" data-k="${k}" value="${sl.dur}" step="5" style="max-width:90px" title="хв"><button class="ib danger" data-x="delSlot" data-k="${k}">${ic('x')}</button></div></div>`).join('')}
     <label class="fl" style="margin-top:12px"><small>Нотатки</small><textarea data-s="note" placeholder="Клас, контакти батьків, що вивчаємо…">${esc(o.note)}</textarea></label>
     <button class="tog ${o.active?'on':''}" data-x="act">${ic('eye')}<span>Активний</span><span class="sw"></span></button>
-    <div class="hint">Вимкни, коли учень на паузі: нові заняття не створюватимуться, а він сховається зі списків. Історія та борги залишаться. А 🗑 видаляє учня разом з усіма його заняттями.</div>
     <div class="row sb" style="margin-top:14px">${isNew?'<span></span>':`<button class="ib danger" data-x="del">${ic('trash')}</button>`}<button class="btn pri" data-x="save" style="flex:1;margin-left:12px">${ic('check')}Зберегти</button></div>`;
   };
   openSheet('',el=>{draw(el);
@@ -797,7 +803,7 @@ function route(){const m=location.hash.match(/lesson=([^&]+)/);if(m){const id=de
 addEventListener('hashchange',route);
 
 /* ---------- start ---------- */
-migrateIds();ensureGen();render();scrollToDay(ui.day);route();sync();
+migrateIds();backfillMonth();ensureGen();render();scrollToDay(ui.day);route();sync();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 </script>
 </body>

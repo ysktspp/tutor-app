@@ -1,5 +1,5 @@
 // Офлайн-кеш оболонки застосунку. Дані йдуть напряму в Google, не кешуються.
-const CACHE = 'zanyattia-v4';
+const CACHE = 'zanyattia-v5';
 const SHELL = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png'];
 
 self.addEventListener('install', e => {
