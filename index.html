@@ -782,7 +782,9 @@ const A={
   month:b=>{ui.month=b.dataset.m;render()},
   allOver:()=>{ui.allOver=!ui.allOver;render()},
   lesson:b=>lessonSheet(b.dataset.id),
-  st:b=>{const inTile=b.classList.contains('tile');setStatus(b.dataset.id,b.dataset.st);if(inTile)closeSheet();toast(ic(ST[b.dataset.st]?.i||'check'))},
+  st:b=>{const inTile=b.classList.contains('tile');let st=b.dataset.st;
+    if(inTile&&b.classList.contains('on')&&st!=='plan')st='plan';
+    setStatus(b.dataset.id,st);if(inTile)closeSheet();toast(st==='plan'?ic('undo'):ic(ST[st]?.i||'check'))},
   mv:()=>$('#mvp').classList.toggle('hidden'),
   mvok:b=>{moveLesson(b.dataset.id,$('#mvD').value,$('#mvT').value);closeSheet()},
   del:b=>{if(!arm(b,'Ще раз — видалити'))return;
