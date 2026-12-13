@@ -99,6 +99,13 @@ small{font-size:12px;color:var(--mut)}
 .q:active{background:var(--s);color:var(--sf)}
 .attn{background:color-mix(in srgb,var(--over) 10%,var(--bg));border-radius:20px;padding:8px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
 .attn-h{display:flex;align-items:center;gap:8px;color:var(--over);padding:2px 6px;font-weight:700}
+.ag{display:flex;flex-direction:column;gap:6px;background:color-mix(in srgb,var(--card) 55%,transparent);border-radius:16px;padding:6px}
+.agh{display:flex;align-items:center;gap:6px;padding:2px 4px}
+.agh small{white-space:nowrap}
+.agd{padding:0 6px 4px}
+.bq{height:36px;min-width:40px;padding:0 10px;border-radius:12px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--s);color:#fff;font-size:13px;flex:none}
+.bq .i{width:18px;height:18px}
+.bq.arm{outline:3px solid var(--fg)}
 .more{align-self:center;padding:6px 14px;color:var(--mut)}
 .empty{display:grid;place-items:center;padding:40px 0;color:var(--mut);font-size:14px}
 .empty .i{width:48px;height:48px;stroke-width:1.4}
@@ -521,9 +528,16 @@ function vWeek(){
   if(!studs(true).length)return `<button class="bigadd" data-act="addStu" style="width:100%">${ic('uplus')}<b>Додай першого учня</b></button>`;
   const ws=weekStart(ui.day),T=today(),all=lessons();let h='';
   const over=all.filter(l=>vis(l)==='over').sort(byDT);
-  if(over.length){const sh=ui.allOver?over:over.slice(0,3);
-    h+=`<section class="attn"><div class="attn-h">${ic('alert')}<span>Позначити: ${over.length}</span></div>${sh.map(l=>card(l,true,true)).join('')}
-    ${over.length>3?`<button class="more" data-act="allOver">${ui.allOver?'▴':'▾ +'+(over.length-3)}</button>`:''}</section>`}
+  if(over.length){
+    const open=ui.allOver||over.length<=4,groups={};
+    for(const l of over)(groups[l.studentId]=groups[l.studentId]||[]).push(l);
+    const bulk=(sid,k)=>`<button class="bq s-${k}" data-act="bulk" data-sid="${sid}" data-st="${k}">${ic(ST[k].i)}${sid==='*'?'<b>Усі</b>':''}</button>`;
+    h+=`<section class="attn"><div class="attn-h">${ic('alert')}<span style="flex:1">Позначити: ${over.length}</span>${bulk('*','cash')}${bulk('*','fop')}</div>`;
+    for(const sid in groups){const s=stu(sid),ls=groups[sid];
+      h+=`<div class="ag"><div class="agh"><i class="cd" style="background:${s.color}"></i><b>${esc(s.name)}</b><small>×${ls.length} · ${money(ls.reduce((a,l)=>a+l.price,0))}</small><span style="flex:1"></span>${bulk(sid,'cash')}${bulk(sid,'fop')}</div>
+      ${open?ls.map(l=>card(l,true,true)).join(''):`<small class="agd">${ls.map(l=>pd(l.date).getDate()+' '+MG[pd(l.date).getMonth()]).join(', ')}</small>`}</div>`}
+    if(over.length>4)h+=`<button class="more" data-act="allOver">${ui.allOver?'▴':'▾'}</button>`;
+    h+='</section>'}
   const wk=all.filter(l=>l.date>=ws&&l.date<=addDays(ws,6));
   const got=wk.filter(l=>l.pay&&l.status!=='moved'&&l.status!=='cancelled').reduce((a,l)=>a+l.price,0);
   const debt=wk.filter(l=>l.status==='done'&&!l.pay).reduce((a,l)=>a+l.price,0);
@@ -773,6 +787,10 @@ const A={
   mvok:b=>{moveLesson(b.dataset.id,$('#mvD').value,$('#mvT').value);closeSheet()},
   del:b=>{if(!arm(b,'Ще раз — видалити'))return;
     const l=S.lessons[b.dataset.id];put('lessons',{...l,deleted:true,skip:true});closeSheet();commit()},
+  bulk:b=>{const sid=b.dataset.sid,pay=b.dataset.st;
+    const ls=lessons().filter(l=>vis(l)==='over'&&(sid==='*'||l.studentId===sid));if(!ls.length)return;
+    if(!arm(b,sid==='*'?'ще раз':'×'+ls.length))return;
+    for(const l of ls)put('lessons',{...l,status:'done',pay});commit();toast(ic(ST[pay].i)+' ×'+ls.length)},
   stu:b=>studentSheet(b.dataset.id),
   addStu:()=>studentSheet(),
   debt:b=>debtSheet(b.dataset.id),
