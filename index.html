@@ -356,7 +356,10 @@ function vis(l){
 }
 
 /* generate planned lessons from weekly schedule */
-function ensureGen(){
+function purgeOrphans(){let ch=false;
+  for(const l of lessons()){const s=S.students[l.studentId];if(s&&s.deleted){put('lessons',{...l,deleted:true,skip:true});ch=true}}
+  if(ch)save();}
+function ensureGen(){purgeOrphans();
   const T=today(),from=addDays(T,-14),to=addDays(T,(S.cfg.weeks||8)*7);let ch=false;
   for(const s of studs()){
     for(const sl of s.slots||[]){
@@ -421,6 +424,7 @@ function saveStudent(ns){
   ns.slots=ns.slots.map(sl=>{const o=!reAct&&old&&old.slots.find(x=>slotKey(x)===slotKey(sl));return{...sl,from:(o&&o.from)||T}});
   put('students',ns);
   const pre='g'+ns.id+'_';
+  if(ns.deleted){for(const l of lessons())if(l.studentId===ns.id)put('lessons',{...l,deleted:true,skip:true});S.lastPrice=ns.price;commit();return}
   for(const l of lessons()){
     if(l.studentId!==ns.id||l.date<T||l.status!=='planned'||l.pay)continue;
     const gk=l.id.startsWith(pre)?l.id.slice(pre.length,-9):null;
@@ -663,7 +667,7 @@ function studentSheet(id){
      <div class="row"><input type="time" data-sl="time" data-k="${k}" value="${sl.time}"><input type="number" inputmode="numeric" data-sl="dur" data-k="${k}" value="${sl.dur}" step="5" style="max-width:90px" title="хв"><button class="ib danger" data-x="delSlot" data-k="${k}">${ic('x')}</button></div></div>`).join('')}
     <label class="fl" style="margin-top:12px"><small>Нотатки</small><textarea data-s="note" placeholder="Клас, контакти батьків, що вивчаємо…">${esc(o.note)}</textarea></label>
     <button class="tog ${o.active?'on':''}" data-x="act">${ic('eye')}<span>Активний</span><span class="sw"></span></button>
-    <div class="hint">Вимкни, коли учень на паузі: нові заняття не створюватимуться, а він сховається зі списків. Історія та борги залишаться.</div>
+    <div class="hint">Вимкни, коли учень на паузі: нові заняття не створюватимуться, а він сховається зі списків. Історія та борги залишаться. А 🗑 видаляє учня разом з усіма його заняттями.</div>
     <div class="row sb" style="margin-top:14px">${isNew?'<span></span>':`<button class="ib danger" data-x="del">${ic('trash')}</button>`}<button class="btn pri" data-x="save" style="flex:1;margin-left:12px">${ic('check')}Зберегти</button></div>`;
   };
   openSheet('',el=>{draw(el);
@@ -676,7 +680,7 @@ function studentSheet(id){
       if(x==='dow'){o.slots[+b.dataset.k].dow=+b.dataset.v;draw(el)}
       if(x==='delSlot'){o.slots.splice(+b.dataset.k,1);draw(el)}
       if(x==='act'){o.active=!o.active;b.classList.toggle('on',o.active)}
-      if(x==='del'){if(!arm(b,'Ще раз — видалити учня'))return;o.deleted=true;saveStudent(o);closeSheet()}
+      if(x==='del'){if(!arm(b,'Ще раз — видалити разом з усіма заняттями'))return;o.deleted=true;saveStudent(o);closeSheet()}
       if(x==='save'){o.name=o.name.trim();if(!o.name){el.querySelector('[data-s=name]').focus();return}
         if(!o.id)o.id=newStudentId(o.name);
         o.slots=o.slots.filter(sl=>sl.time);saveStudent(o);closeSheet();toast(ic('check'))}};
