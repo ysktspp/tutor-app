@@ -743,7 +743,11 @@ function settingsSheet(){
 }
 $('#impF').onchange=async e=>{const f=e.target.files[0];if(!f)return;
   try{const j=JSON.parse(await f.text());const now=Date.now();
-    for(const kind of ['students','lessons'])for(const id in j[kind]||{}){const o=j[kind][id];o.updatedAt=now;S[kind][id]=o;S.dirty[kind+':'+id]=now}
+    for(const id in j.students||{}){const ex=S.students[id];if(ex&&!ex.deleted)continue;
+      const o={...j.students[id],updatedAt:now};S.students[id]=o;S.dirty['students:'+id]=now}
+    for(const id in j.lessons||{}){const o={...j.lessons[id],updatedAt:now};
+      if(!o.time){const sl=(stu(o.studentId).slots||[]).find(x=>x.dow===dow(o.date));o.time=sl?sl.time:'12:00';if(sl)o.dur=+sl.dur||o.dur}
+      S.lessons[id]=o;S.dirty['lessons:'+id]=now}
     commit();closeSheet();toast(ic('check'))}catch(err){toast(ic('alert'))}
   e.target.value=''};
 
