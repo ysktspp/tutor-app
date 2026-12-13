@@ -24,7 +24,7 @@
 html,body{margin:0;height:100%}
 body{background:var(--bg);color:var(--fg);font:15px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overscroll-behavior-y:none}
 button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
-input,select,textarea{font:inherit;color:var(--fg);background:var(--card2);border:1px solid transparent;border-radius:12px;padding:10px 12px;width:100%;min-width:0;outline:none}
+input,select,textarea{font:inherit;color:var(--fg);background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;width:100%;min-width:0;outline:none}
 input:focus,select:focus,textarea:focus{border-color:var(--acc)}
 textarea{min-height:64px;resize:vertical}
 .i{width:22px;height:22px;flex:none;display:block}
@@ -32,21 +32,27 @@ small{font-size:12px;color:var(--mut)}
 .hidden{display:none!important}
 
 /* layout */
-#hd{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:4px;padding:calc(8px + env(safe-area-inset-top)) 10px 8px;background:var(--bg)}
+#hd{position:sticky;top:0;z-index:5;padding:calc(6px + env(safe-area-inset-top)) 10px 4px;background:var(--bg)}
+.hrow{display:flex;align-items:center;gap:4px}
 #hd .ttl{flex:1;text-align:center;font-weight:700;font-size:17px;padding:8px 0}
 .ib{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;flex:none}
 .ib:active{background:var(--card2)}
-#main{padding:0 12px calc(var(--nav) + 90px + env(safe-area-inset-bottom));max-width:860px;margin:0 auto}
+#main{padding:4px 12px calc(var(--nav) + 90px + env(safe-area-inset-bottom));max-width:1600px;margin:0 auto}
 #nv{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;justify-content:space-around;background:var(--card);border-top:1px solid var(--line);padding:6px 0 calc(6px + env(safe-area-inset-bottom))}
 #nv button{position:relative;width:64px;height:48px;border-radius:24px;display:grid;place-items:center;color:var(--mut)}
 #nv button.on{color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,transparent)}
 .nb{position:absolute;top:4px;right:10px;min-width:18px;height:18px;border-radius:9px;background:var(--over);color:#fff;font-size:11px;font-weight:700;display:grid;place-items:center;padding:0 4px}
 #fab{position:fixed;right:18px;bottom:calc(var(--nav) + 18px + env(safe-area-inset-bottom));z-index:6;width:58px;height:58px;border-radius:18px;background:var(--acc);color:var(--accfg);display:grid;place-items:center;box-shadow:0 6px 20px rgba(0,0,0,.22)}
 #fab .i{width:28px;height:28px}
-@media (min-width:820px){
-  #nv{top:0;right:auto;width:84px;flex-direction:column;justify-content:flex-start;gap:8px;padding:calc(80px + env(safe-area-inset-top)) 0 0;border-top:0;border-right:1px solid var(--line);align-items:center}
-  #hd,#main{margin-left:84px}
-  #main{padding-bottom:100px}
+#nv button span.nl{display:none}
+@media (min-width:760px){
+  body{font-size:16px}
+  #nv{top:0;right:auto;width:92px;flex-direction:column;justify-content:flex-start;gap:6px;padding:calc(76px + env(safe-area-inset-top)) 0 0;border-top:0;border-right:1px solid var(--line);align-items:center}
+  #nv button{width:76px;height:64px;border-radius:18px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+  #nv button span.nl{display:block;font-size:12px;font-weight:600}
+  #nv .nb{right:12px}
+  #hd{margin-left:92px;padding-left:20px;padding-right:20px}
+  #main{margin-left:92px;padding:8px 24px 100px;max-width:none}
   #fab{bottom:24px;right:24px}
 }
 
@@ -62,7 +68,7 @@ small{font-size:12px;color:var(--mut)}
 .s-cancel{--s:var(--cancel);--sf:#fff}.s-moved{--s:var(--moved);--sf:#fff}.s-plan{--s:var(--plan);--sf:var(--fg)}.s-over{--s:var(--over);--sf:#fff}
 
 /* week */
-.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:2px 0 10px}
+.strip{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:2px 0 4px}
 .day{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 6px;border-radius:14px}
 .day b{font-size:18px}
 .day.today b{color:var(--acc)}
@@ -94,7 +100,7 @@ small{font-size:12px;color:var(--mut)}
 .attn{background:color-mix(in srgb,var(--over) 10%,var(--bg));border-radius:20px;padding:8px;margin-bottom:12px;display:flex;flex-direction:column;gap:6px}
 .attn-h{display:flex;align-items:center;gap:8px;color:var(--over);padding:2px 6px;font-weight:700}
 .more{align-self:center;padding:6px 14px;color:var(--mut)}
-.empty{display:grid;place-items:center;padding:48px 0;color:var(--mut);opacity:.6}
+.empty{display:grid;place-items:center;padding:40px 0;color:var(--mut);font-size:14px}
 .empty .i{width:48px;height:48px;stroke-width:1.4}
 .bigadd{display:flex;flex-direction:column;align-items:center;gap:10px;padding:56px 0;color:var(--acc)}
 .bigadd .i{width:56px;height:56px;stroke-width:1.5}
@@ -156,7 +162,7 @@ table.grid{border-collapse:collapse;width:100%}
 .sheet-wrap.on{display:block}
 .back{position:absolute;inset:0;background:rgba(0,0,0,.38);animation:fade .15s}
 .sheet{position:absolute;left:0;right:0;bottom:0;max-height:92vh;overflow:auto;background:var(--bg);border-radius:24px 24px 0 0;padding:10px 16px calc(20px + env(safe-area-inset-bottom));animation:up .2s ease-out}
-@media (min-width:820px){.sheet{left:50%;right:auto;width:520px;transform:translateX(-50%);bottom:auto;top:6vh;border-radius:24px;animation:fade .15s}}
+@media (min-width:760px){.sheet{left:50%;right:auto;width:min(640px,92vw);max-height:88vh;transform:translateX(-50%);bottom:auto;top:6vh;border-radius:24px;animation:fade .15s}}
 .sheet::before{content:"";display:block;width:40px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 8px}
 @keyframes up{from{transform:translateY(40px);opacity:.4}}
 @keyframes fade{from{opacity:0}}
@@ -172,7 +178,7 @@ table.grid{border-collapse:collapse;width:100%}
 .tile.on{background:var(--s);color:var(--sf)}
 .tile.on .i,.tile.on small{color:var(--sf)}
 .fields{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
-.fields label{display:flex;align-items:center;gap:6px;background:var(--card2);border-radius:12px;padding-left:10px;color:var(--mut);font-weight:600}
+.fields label{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--line);border-radius:12px;padding-left:10px;color:var(--mut);font-weight:600}
 .fields label input{background:none;padding-left:2px;border:0}
 .fields label .i{width:18px;height:18px}
 .mvp{display:flex;gap:8px;margin-bottom:12px;background:color-mix(in srgb,var(--moved) 14%,var(--bg));padding:8px;border-radius:16px}
@@ -208,6 +214,43 @@ table.grid{border-collapse:collapse;width:100%}
 .mono{font-family:ui-monospace,Menlo,monospace;font-size:13px;word-break:break-all}
 #toast{position:fixed;left:50%;bottom:calc(var(--nav) + 90px);transform:translateX(-50%);background:var(--fg);color:var(--bg);padding:10px 16px;border-radius:12px;z-index:30;opacity:0;pointer-events:none;transition:.2s;font-weight:600;display:flex;gap:8px;align-items:center}
 #toast.on{opacity:.95}
+
+/* week agenda */
+.week{display:flex;flex-direction:column;gap:14px}
+.wd{scroll-margin-top:150px;display:flex;flex-direction:column;gap:8px}
+.wdh{display:flex;align-items:baseline;gap:8px;padding:0 4px;color:var(--mut);font-weight:600}
+.wdh b{color:var(--fg);font-size:15px}
+.wd.today .wdh,.wd.today .wdh b{color:var(--acc)}
+.wd.today .wdh::after{content:"сьогодні";font-size:12px;background:var(--acc);color:#fff;border-radius:999px;padding:1px 8px}
+.wd.past{opacity:.75}
+.free{font-size:13px;color:var(--mut);padding:2px 6px}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fl{display:flex;flex-direction:column;gap:4px}
+.fl>small{padding-left:4px;font-weight:600}
+.hint{font-size:12px;color:var(--mut);margin:4px 4px 0}
+.arm span.ah{margin-left:6px;font-size:13px;font-weight:700}
+.ib.arm{width:auto;padding:0 14px;border-radius:21px}
+.stulist{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.stulist .stu{margin:0}
+.mcols{display:grid;gap:0 16px}
+@media (min-width:1000px){
+  #hd .strip{display:none}
+  .week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;align-items:start}
+  .wd{background:color-mix(in srgb,var(--card2) 60%,transparent);border-radius:18px;padding:8px 6px;min-height:240px;opacity:1}
+  .wd.today{background:color-mix(in srgb,var(--acc) 12%,transparent)}
+  .wd.past .card{opacity:.85}
+  .wdh{flex-direction:column;gap:0;padding:2px 6px 4px}
+  .wd.today .wdh::after{display:none}
+  .wd .card{display:grid;grid-template-columns:5px 1fr auto;grid-template-areas:"bar tm st" "bar nm nm";gap:2px 8px;padding:8px 8px 8px 0;min-height:0}
+  .wd .card .bar{grid-area:bar}
+  .wd .card .tm{grid-area:tm;flex-direction:row;align-items:baseline;gap:6px;width:auto}
+  .wd .card .nm{grid-area:nm}
+  .wd .card .badge,.wd .card .qa{grid-area:st}
+  .wd .card .badge{width:28px;height:28px}.wd .card .badge .i{width:16px;height:16px}
+  .wd .card .qa{display:none}
+  .mcols{grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:start}
+  .mcols .sec:first-child{margin-top:0}
+}
 </style>
 </head>
 <body>
@@ -280,6 +323,13 @@ const byDT=(a,b)=>(a.date+a.time).localeCompare(b.date+b.time);
 const uid=p=>p+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const slotKey=sl=>`${sl.dow}_${String(sl.time).replace(':','')}_${sl.dur}`;
 const PAL=['#e57373','#f06292','#ba68c8','#7986cb','#4fc3f7','#4db6ac','#81c784','#c0ca33','#ffb74d','#a1887f','#90a4ae','#ff8a65'];
+const TR={а:'a',б:'b',в:'v',г:'h',ґ:'g',д:'d',е:'e',є:'ie',ж:'zh',з:'z',и:'y',і:'i',ї:'i',й:'i',к:'k',л:'l',м:'m',н:'n',о:'o',п:'p',р:'r',с:'s',т:'t',у:'u',ф:'f',х:'kh',ц:'ts',ч:'ch',ш:'sh',щ:'shch',ь:'',ю:'iu',я:'ia',ъ:'',ы:'y',э:'e',ё:'io'};
+const slug=n=>String(n).toLowerCase().split('').map(c=>c in TR?TR[c]:c).join('').replace(/['’`]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'').slice(0,24)||'uchen';
+function newStudentId(name){const b=slug(name);let id=b,n=2;while(S.students[id])id=b+'-'+n++;return id}
+function arm(b,label){if(b.classList.contains('arm'))return true;b.classList.add('arm');const old=b.innerHTML;
+  b.insertAdjacentHTML('beforeend',`<span class="ah">${label||'Ще раз'}</span>`);setTimeout(()=>{b.classList.remove('arm');b.innerHTML=old},2500);return false}
+let installEvt=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e});
+const isApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 const monthAdd=(m,n)=>{const[y,mm]=m.split('-').map(Number);const d=new Date(y,mm-1+n,1);return `${d.getFullYear()}-${pad(d.getMonth()+1)}`};
 
 /* ---------- state ---------- */
@@ -327,6 +377,20 @@ function ensureGen(){
   if(ch)save();
 }
 
+function migrateIds(){
+  let ch=false;
+  for(const s of Object.values(S.students)){
+    if(s.deleted||!/^s[0-9a-z]{12}$/.test(s.id))continue;
+    const nid=newStudentId(s.name),oldPre='g'+s.id+'_';
+    put('students',{...s,id:nid});put('students',{...s,deleted:true,active:false});
+    for(const l of Object.values(S.lessons)){if(l.studentId!==s.id)continue;
+      const lid=l.id.startsWith(oldPre)?'g'+nid+'_'+l.id.slice(oldPre.length):l.id;
+      if(lid!==l.id)put('lessons',{...l,deleted:true,skip:true});
+      put('lessons',{...l,id:lid,studentId:nid});}
+    ch=true;
+  }
+  if(ch)save();
+}
 /* ---------- mutations ---------- */
 function setStatus(id,st){
   const l={...S.lessons[id]};if(!l.id)return;
@@ -415,15 +479,24 @@ function renderHead(){
     t=da.getMonth()===db.getMonth()?`${da.getDate()}–${db.getDate()} ${MG[db.getMonth()]}`:`${da.getDate()} ${MG[da.getMonth()]} – ${db.getDate()} ${MG[db.getMonth()]}`}
   else if(ui.view==='students'){nav=false;t=`${studs().length}`}
   else{const[y,m]=ui.month.split('-').map(Number);t=`${MN[m-1]} ${y}`}
-  hd.innerHTML=(nav?`<button class="ib" data-act="prev">${ic('l')}</button>`:'<span class="ib"></span>')+
+  hd.innerHTML='<div class="hrow">'+(nav?`<button class="ib" data-act="prev">${ic('l')}</button>`:'<span class="ib"></span>')+
     `<button class="ttl" data-act="now">${t}</button>`+
     (nav?`<button class="ib" data-act="next">${ic('r')}</button>`:'<span class="ib"></span>')+
-    `<button class="ib sync ${ui.sync}" id="syncB" data-act="sync">${ic('sync')}</button><button class="ib" data-act="settings">${ic('set')}</button>`;
+    `<button class="ib sync ${ui.sync}" id="syncB" data-act="sync">${ic('sync')}</button><button class="ib" data-act="settings">${ic('set')}</button></div>`+
+    (ui.view==='week'&&studs(true).length?strip():'');
 }
+function strip(){
+  const ws=weekStart(ui.day),T=today(),all=lessons();let h='<div class="strip">';
+  for(let i=0;i<7;i++){const d=addDays(ws,i),ls=all.filter(l=>l.date===d).sort(byDT);
+    h+=`<button class="day ${d===ui.day?'sel':''} ${d===T?'today':''}" data-act="day" data-d="${d}"><small>${DOW[i]}</small><b>${pd(d).getDate()}</b><span class="dots">${ls.map(l=>`<i class="dot s-${vis(l)}"></i>`).join('')}</span></button>`}
+  return h+'</div>';
+}
+function scrollToDay(d,smooth){requestAnimationFrame(()=>{const el=document.getElementById('d-'+d);
+  if(el&&getComputedStyle(document.querySelector('.week')).display==='flex')el.scrollIntoView({behavior:smooth?'smooth':'auto',block:'start'});else scrollTo(0,0)})}
 function renderNav(){
   const over=lessons().filter(l=>vis(l)==='over').length;
-  nv.innerHTML=[['week','cal'],['grid','grid'],['students','users'],['money','wallet']].map(([v,i])=>
-    `<button class="${ui.view===v?'on':''}" data-act="view" data-v="${v}">${ic(i)}${v==='week'&&over?`<span class="nb">${over}</span>`:''}</button>`).join('');
+  nv.innerHTML=[['week','cal','Тиждень'],['grid','grid','Місяць'],['students','users','Учні'],['money','wallet','Гроші']].map(([v,i,t])=>
+    `<button class="${ui.view===v?'on':''}" data-act="view" data-v="${v}">${ic(i)}<span class="nl">${t}</span>${v==='week'&&over?`<span class="nb">${over}</span>`:''}</button>`).join('');
 }
 function card(l,quick,showDate){
   const s=stu(l.studentId),v=vis(l);
@@ -434,24 +507,22 @@ function card(l,quick,showDate){
    :`<div class="badge s-${v}">${ic(ST[v].i)}</div>`}</div>`;
 }
 function vWeek(){
-  if(!studs(true).length)return `<button class="bigadd" data-act="addStu" style="width:100%">${ic('uplus')}</button>`;
+  if(!studs(true).length)return `<button class="bigadd" data-act="addStu" style="width:100%">${ic('uplus')}<b>Додай першого учня</b></button>`;
   const ws=weekStart(ui.day),T=today(),all=lessons();let h='';
   const over=all.filter(l=>vis(l)==='over').sort(byDT);
   if(over.length){const sh=ui.allOver?over:over.slice(0,3);
-    h+=`<section class="attn"><div class="attn-h">${ic('alert')}<span>${over.length}</span></div>${sh.map(l=>card(l,true,true)).join('')}
+    h+=`<section class="attn"><div class="attn-h">${ic('alert')}<span>Позначити: ${over.length}</span></div>${sh.map(l=>card(l,true,true)).join('')}
     ${over.length>3?`<button class="more" data-act="allOver">${ui.allOver?'▴':'▾ +'+(over.length-3)}</button>`:''}</section>`}
-  h+='<div class="strip">';
-  for(let i=0;i<7;i++){const d=addDays(ws,i),ls=all.filter(l=>l.date===d).sort(byDT);
-    h+=`<button class="day ${d===ui.day?'sel':''} ${d===T?'today':''}" data-act="day" data-d="${d}"><small>${DOW[i]}</small><b>${pd(d).getDate()}</b><span class="dots">${ls.map(l=>`<i class="dot s-${vis(l)}"></i>`).join('')}</span></button>`}
-  h+='</div>';
   const wk=all.filter(l=>l.date>=ws&&l.date<=addDays(ws,6));
   const got=wk.filter(l=>l.pay&&l.status!=='moved'&&l.status!=='cancelled').reduce((a,l)=>a+l.price,0);
   const debt=wk.filter(l=>l.status==='done'&&!l.pay).reduce((a,l)=>a+l.price,0);
   const plan=wk.filter(l=>l.status==='planned'&&!l.pay).reduce((a,l)=>a+l.price,0);
   h+=`<div class="wsum"><span class="pill s-cash">${ic('check')}${money(got)}</span>${debt?`<span class="pill s-debt">${ic('clock')}${money(debt)}</span>`:''}${plan?`<span class="pill s-plan">${ic('circle')}${money(plan)}</span>`:''}</div>`;
-  const ls=all.filter(l=>l.date===ui.day).sort(byDT);
-  h+=`<div class="list" id="dayList">${ls.length?ls.map(l=>card(l,vis(l)==='over')).join(''):`<div class="empty">${ic('cal')}</div>`}</div>`;
-  return h;
+  h+='<div class="week">';
+  for(let i=0;i<7;i++){const d=addDays(ws,i),ls=all.filter(l=>l.date===d).sort(byDT),dd=pd(d);
+    h+=`<section class="wd ${d===T?'today':''} ${d<T?'past':''}" id="d-${d}"><div class="wdh"><b>${DOW[i]}</b><span>${dd.getDate()} ${MG[dd.getMonth()]}</span></div>
+    ${ls.length?ls.map(l=>card(l,false)).join(''):'<div class="free">вільно</div>'}</section>`}
+  return h+'</div>';
 }
 function monthStats(pref,sid){
   const r={cash:0,fop:0,debt:0,plan:0,cancel:0,moved:0,done:0};
@@ -471,7 +542,7 @@ function vGrid(){
     const st=monthStats(ui.month,id);
     rows+=`<tr><th><i class="cd" style="background:${s.color}"></i>${esc(s.name)}</th><td><div class="chips">${my.map(l=>`<button class="chip s-${vis(l)}" data-act="lesson" data-id="${l.id}">${pd(l.date).getDate()}</button>`).join('')}</div></td><td class="sum">${money(st.cash+st.fop)}</td></tr>`}
   const t=monthStats(ui.month);
-  return `<div class="gwrap"><table class="grid">${rows||`<tr><td><div class="empty">${ic('grid')}</div></td></tr>`}</table></div>
+  return `<div class="gwrap"><table class="grid">${rows||`<tr><td><div class="empty">Немає занять у цьому місяці</div></td></tr>`}</table></div>
   <div class="tiles4" style="margin-top:10px">${tilesHtml(t)}</div>${legend()}`;
 }
 function tilesHtml(t){
@@ -483,32 +554,32 @@ function tilesHtml(t){
    <div class="mt s-cancel"><div class="h">${ic('ban')} / <span class="s-moved" style="display:contents">${ic('redo')}</span></div><b>${t.cancel} / ${t.moved}</b></div>`;
 }
 function vMoney(){
-  const t=monthStats(ui.month);let h=`<div class="tiles4">${tilesHtml(t)}</div>`;
+  const t=monthStats(ui.month);let h=`<div class="mcols"><div class="tiles4">${tilesHtml(t)}</div><div>`;
   const per=studs(true).map(s=>({s,st:monthStats(ui.month,s.id)})).filter(x=>x.st.cash+x.st.fop+x.st.debt+x.st.plan>0)
     .sort((a,b)=>(b.st.cash+b.st.fop)-(a.st.cash+a.st.fop));
   const mx=Math.max(1,...per.map(x=>x.st.cash+x.st.fop+x.st.debt+x.st.plan));
-  if(per.length)h+=`<div class="sec">${ic('users')}</div><div class="box">${per.map(({s,st})=>{const w=v=>(v/mx*100).toFixed(1)+'%';
+  if(per.length)h+=`<div class="sec">${ic('users')}Учні</div><div class="box">${per.map(({s,st})=>{const w=v=>(v/mx*100).toFixed(1)+'%';
     return `<div class="srow"><span class="n"><i class="cd" style="background:${s.color}"></i>${esc(s.name)}</span><span class="sbar"><i class="s-cash" style="width:${w(st.cash)}"></i><i class="s-fop" style="width:${w(st.fop)}"></i><i class="s-debt" style="width:${w(st.debt)}"></i><i class="s-plan" style="width:${w(st.plan)}"></i></span><span class="v">${money(st.cash+st.fop)}</span></div>`}).join('')}</div>`;
   // 6 months chart
   const ms=[];for(let i=5;i>=0;i--)ms.push(monthAdd(ui.month,-i));
   const ss=ms.map(m=>monthStats(m)),cm=Math.max(1,...ss.map(x=>x.cash+x.fop+x.debt));
-  h+=`<div class="sec">${ic('chart')}</div><div class="box"><div class="chart">${ms.map((m,i)=>{const x=ss[i],hh=v=>(v/cm*110).toFixed(1)+'px';
+  h+=`<div class="sec">${ic('chart')}6 місяців</div><div class="box"><div class="chart">${ms.map((m,i)=>{const x=ss[i],hh=v=>(v/cm*110).toFixed(1)+'px';
     return `<button class="col ${m===ui.month?'cur':''}" data-act="month" data-m="${m}"><span class="cv">${x.cash+x.fop?Math.round((x.cash+x.fop)/1000*10)/10+'k':''}</span><span class="stk"><i class="s-cash" style="height:${hh(x.cash)}"></i><i class="s-fop" style="height:${hh(x.fop)}"></i><i class="s-debt" style="height:${hh(x.debt)}"></i></span><small>${MG[+m.slice(5)-1]}</small></button>`}).join('')}</div></div>`;
   // all-time debts
   const debts=debtList();
-  if(debts.length)h+=`<div class="sec s-debt">${ic('clock')}</div><div class="box">${debts.map(d=>`<button class="srow" style="width:100%" data-act="debt" data-id="${d.s.id}"><span class="n" style="flex:1;width:auto"><i class="cd" style="background:${d.s.color}"></i>${esc(d.s.name)}</span><small>×${d.n}</small><span class="v">${money(d.sum)}</span>${ic('r')}</button>`).join('')}</div>`;
-  return h;
+  if(debts.length)h+=`<div class="sec s-debt">${ic('clock')}Борги</div><div class="box">${debts.map(d=>`<button class="srow" style="width:100%" data-act="debt" data-id="${d.s.id}"><span class="n" style="flex:1;width:auto"><i class="cd" style="background:${d.s.color}"></i>${esc(d.s.name)}</span><small>×${d.n}</small><span class="v">${money(d.sum)}</span>${ic('r')}</button>`).join('')}</div>`;
+  return h+'</div></div>';
 }
 function debtList(){
   const m={};for(const l of lessons())if(l.status==='done'&&!l.pay){(m[l.studentId]=m[l.studentId]||{s:stu(l.studentId),sum:0,n:0,ls:[]});m[l.studentId].sum+=l.price;m[l.studentId].n++;m[l.studentId].ls.push(l)}
   return Object.values(m).sort((a,b)=>b.sum-a.sum);
 }
 function vStudents(){
-  const all=studs(true);if(!all.length)return `<button class="bigadd" data-act="addStu" style="width:100%">${ic('uplus')}</button>`;
+  const all=studs(true);if(!all.length)return `<button class="bigadd" data-act="addStu" style="width:100%">${ic('uplus')}<b>Додай першого учня</b></button>`;
   const dm={};debtList().forEach(d=>dm[d.s.id]=d);
-  return all.map(s=>`<button class="stu ${s.active?'':'inactive'}" data-act="stu" data-id="${s.id}"><span class="av" style="background:${s.color}">${esc(s.name.trim()[0]||'?').toUpperCase()}</span>
+  return '<div class="stulist">'+all.map(s=>`<button class="stu ${s.active?'':'inactive'}" data-act="stu" data-id="${s.id}"><span class="av" style="background:${s.color}">${esc(s.name.trim()[0]||'?').toUpperCase()}</span>
   <span class="nm"><b>${esc(s.name)}</b><small>${s.slots.length?s.slots.slice().sort((a,b)=>a.dow-b.dow||a.time.localeCompare(b.time)).map(sl=>DOW[sl.dow]+' '+sl.time).join(' · '):'—'}</small></span>
-  ${dm[s.id]?`<span class="debtb">${ic('clock')}${money(dm[s.id].sum)}</span>`:''}<span class="pr">${money(s.price)}</span></button>`).join('');
+  ${dm[s.id]?`<span class="debtb">${ic('clock')}${money(dm[s.id].sum)}</span>`:''}<span class="pr">${money(s.price)}</span></button>`).join('')+'</div>';
 }
 
 /* ---------- sheets ---------- */
@@ -541,7 +612,7 @@ function lessonSheet(id){
    <label>${ic('timer')}<input type="number" inputmode="numeric" data-f="dur" value="${l.dur}" step="5"></label>
    <label>₴<input type="number" inputmode="numeric" data-f="price" value="${l.price}"></label>
   </div>
-  <textarea data-f="note" placeholder="✎">${esc(l.note)}</textarea>
+  <textarea data-f="note" placeholder="Нотатка до заняття…">${esc(l.note)}</textarea>
   <div class="row end"><button class="ib danger" data-act="del" data-id="${id}">${ic('trash')}</button></div>`,el=>{
     el.addEventListener('change',e=>{const f=e.target.dataset.f;if(!f)return;const o={...S.lessons[id]};let val=e.target.value;
       if(f==='dur'||f==='price')val=Number(val)||0;if((f==='date'||f==='time')&&!val)return;o[f]=val;put('lessons',o);commit()});
@@ -558,7 +629,7 @@ function addSheet(){
    <label>${ic('timer')}<input type="number" inputmode="numeric" id="aM" step="5"></label>
    <label>₴<input type="number" inputmode="numeric" id="aP"></label>
   </div>
-  <div class="row"><button class="tog" data-x="paid" id="aPay" style="margin:0">${ic('cash')}<span class="sw"></span></button></div>
+  <div class="row"><button class="tog" data-x="paid" id="aPay" style="margin:0">${ic('cash')}<span>Вже оплачено</span><span class="sw"></span></button></div>
   <button class="btn pri wide" data-x="ok">${ic('check')}</button>`,el=>{
     const fill=()=>{const s=stu(sel),d=el.querySelector('#aD').value;const sl=(s.slots||[]).find(x=>x.dow===dow(d));
       el.querySelector('#aM').value=sl?sl.dur:s.dur;el.querySelector('#aP').value=s.price;if(sl)el.querySelector('#aT').value=sl.time;
@@ -575,22 +646,25 @@ function addSheet(){
   });
 }
 function studentSheet(id){
-  const o=id?JSON.parse(JSON.stringify(S.students[id])):{id:uid('s'),name:'',price:S.lastPrice||300,color:PAL[Object.keys(S.students).length%PAL.length],dur:60,slots:[],active:true,note:'',deleted:false};
+  const o=id?JSON.parse(JSON.stringify(S.students[id])):{id:'',name:'',price:S.lastPrice||300,color:PAL[Object.keys(S.students).length%PAL.length],dur:60,slots:[],active:true,note:'',deleted:false};
   const isNew=!id;
   const draw=el=>{
-    const d=debtList().find(x=>x.s.id===o.id);
-    el.innerHTML=`<div class="sh-h"><span class="av" style="background:${o.color}">${esc((o.name.trim()[0]||'+').toUpperCase())}</span><b>${esc(o.name)}</b><button class="ib" data-close>${ic('x')}</button></div>
-    ${d?`<button class="pill s-debt" data-act="debt" data-id="${o.id}" style="margin-bottom:10px">${ic('clock')}${money(d.sum)} ×${d.n}</button>`:''}
-    <div class="fields"><input data-s="name" placeholder="Ім'я" value="${esc(o.name)}" style="grid-column:1/-1">
-     <label>₴<input type="number" inputmode="numeric" data-s="price" value="${o.price}"></label>
-     <label>${ic('timer')}<input type="number" inputmode="numeric" data-s="dur" value="${o.dur}" step="5"></label></div>
+    const d=id&&debtList().find(x=>x.s.id===o.id);
+    el.innerHTML=`<div class="sh-h"><span class="av" style="background:${o.color}">${esc((o.name.trim()[0]||'+').toUpperCase())}</span><b>${esc(o.name)||'Новий учень'}</b><button class="ib" data-close>${ic('x')}</button></div>
+    ${d?`<button class="pill s-debt" data-act="debt" data-id="${o.id}" style="margin-bottom:10px">${ic('clock')}Борг ${money(d.sum)} ×${d.n}</button>`:''}
+    <label class="fl" style="margin-bottom:8px"><small>Ім'я</small><input data-s="name" placeholder="Напр. Женя" value="${esc(o.name)}" autocomplete="off"></label>
+    <div class="g2"><label class="fl"><small>Ціна за заняття, ₴</small><input type="number" inputmode="numeric" data-s="price" value="${o.price}"></label>
+     <label class="fl"><small>Тривалість, хв</small><input type="number" inputmode="numeric" data-s="dur" value="${o.dur}" step="5"></label></div>
+    <div class="lbl">Колір</div>
     <div class="cols">${PAL.map(c=>`<button class="cl ${c===o.color?'on':''}" data-x="col" data-c="${c}" style="background:${c}"></button>`).join('')}</div>
-    <div class="lbl">${ic('cal')}<span style="flex:1"></span><button class="btn" data-x="addSlot">${ic('plus')}</button></div>
+    <div class="lbl">${ic('cal')}<span style="flex:1">Розклад на тиждень</span><button class="btn" data-x="addSlot">${ic('plus')}День</button></div>
+    ${o.slots.length?'':'<div class="hint" style="margin-bottom:8px">Додай дні й час. Заняття самі з\'являться в календарі.</div>'}
     ${o.slots.map((sl,k)=>`<div class="slot"><div class="dows">${DOW.map((dn,i)=>`<button class="dw ${sl.dow===i?'on':''}" data-x="dow" data-k="${k}" data-v="${i}">${dn}</button>`).join('')}</div>
-     <div class="row"><input type="time" data-sl="time" data-k="${k}" value="${sl.time}"><input type="number" inputmode="numeric" data-sl="dur" data-k="${k}" value="${sl.dur}" step="5" style="max-width:90px"><button class="ib danger" data-x="delSlot" data-k="${k}">${ic('x')}</button></div></div>`).join('')}
-    <textarea data-s="note" placeholder="✎">${esc(o.note)}</textarea>
-    <button class="tog ${o.active?'on':''}" data-x="act">${ic('eye')}<span class="sw"></span></button>
-    <div class="row sb" style="margin-top:12px">${isNew?'<span></span>':`<button class="ib danger" data-x="del">${ic('trash')}</button>`}<button class="btn pri" data-x="save" style="flex:1;margin-left:12px">${ic('check')}</button></div>`;
+     <div class="row"><input type="time" data-sl="time" data-k="${k}" value="${sl.time}"><input type="number" inputmode="numeric" data-sl="dur" data-k="${k}" value="${sl.dur}" step="5" style="max-width:90px" title="хв"><button class="ib danger" data-x="delSlot" data-k="${k}">${ic('x')}</button></div></div>`).join('')}
+    <label class="fl" style="margin-top:12px"><small>Нотатки</small><textarea data-s="note" placeholder="Клас, контакти батьків, що вивчаємо…">${esc(o.note)}</textarea></label>
+    <button class="tog ${o.active?'on':''}" data-x="act">${ic('eye')}<span>Активний</span><span class="sw"></span></button>
+    <div class="hint">Вимкни, коли учень на паузі: нові заняття не створюватимуться, а він сховається зі списків. Історія та борги залишаться.</div>
+    <div class="row sb" style="margin-top:14px">${isNew?'<span></span>':`<button class="ib danger" data-x="del">${ic('trash')}</button>`}<button class="btn pri" data-x="save" style="flex:1;margin-left:12px">${ic('check')}Зберегти</button></div>`;
   };
   openSheet('',el=>{draw(el);
     el.addEventListener('input',e=>{const t=e.target;
@@ -602,9 +676,9 @@ function studentSheet(id){
       if(x==='dow'){o.slots[+b.dataset.k].dow=+b.dataset.v;draw(el)}
       if(x==='delSlot'){o.slots.splice(+b.dataset.k,1);draw(el)}
       if(x==='act'){o.active=!o.active;b.classList.toggle('on',o.active)}
-      if(x==='del'){if(!b.classList.contains('arm')){b.classList.add('arm');setTimeout(()=>b.classList.remove('arm'),2500);return}
-        o.deleted=true;saveStudent(o);closeSheet()}
+      if(x==='del'){if(!arm(b,'Ще раз — видалити учня'))return;o.deleted=true;saveStudent(o);closeSheet()}
       if(x==='save'){o.name=o.name.trim();if(!o.name){el.querySelector('[data-s=name]').focus();return}
+        if(!o.id)o.id=newStudentId(o.name);
         o.slots=o.slots.filter(sl=>sl.time);saveStudent(o);closeSheet();toast(ic('check'))}};
   });
 }
@@ -619,7 +693,7 @@ function debtSheet(sid){
   };
   openSheet('',el=>{draw(el);sheetRefresh=()=>draw(el);
     el.onclick=e=>{const b=e.target.closest('[data-x=all]');if(!b)return;
-      if(!b.classList.contains('arm')){b.classList.add('arm');b.style.outline='3px solid var(--fg)';setTimeout(()=>{b.classList.remove('arm');b.style.outline=''},2500);return}
+      if(!arm(b,'— ще раз'))return;
       for(const l of debtList().find(x=>x.s.id===sid)?.ls||[])put('lessons',{...l,pay:b.dataset.p});
       commit();toast(ic('check'))}});
 }
@@ -628,7 +702,8 @@ function settingsSheet(){
   const sel=(k,opts)=>`<select data-c="${k}">${opts.map(([v,t])=>`<option value="${v}" ${String(c[k])===String(v)?'selected':''}>${t}</option>`).join('')}</select>`;
   const draw=el=>{
     const nt=S.ntfy&&S.ntfy.topic?S.ntfy:null;
-    el.innerHTML=`<div class="sh-h">${ic('set')}<b></b><button class="ib" data-close>${ic('x')}</button></div>
+    el.innerHTML=`<div class="sh-h">${ic('set')}<b>Налаштування</b><button class="ib" data-close>${ic('x')}</button></div>
+    ${isApp()?'':`<button class="btn pri wide" data-x="install" style="margin:0 0 6px">${ic('dl')}Встановити застосунок</button>`}
     <div class="lbl">${ic('cloud')}Google Apps Script</div>
     <input data-c="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(c.url)}" inputmode="url" autocomplete="off">
     <div class="row" style="margin-top:8px"><input data-c="token" type="password" placeholder="Токен" value="${esc(c.token)}" autocomplete="off"><button class="btn pri" data-x="sync">${ic('sync')}</button></div>
@@ -656,7 +731,9 @@ function settingsSheet(){
       if(x==='exp'){const blob=new Blob([JSON.stringify({students:S.students,lessons:S.lessons},null,1)],{type:'application/json'});
         const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='zanyattia-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
       if(x==='imp')$('#impF').click();
-      if(x==='reset'){if(!b.classList.contains('arm')){b.classList.add('arm');setTimeout(()=>b.classList.remove('arm'),2500);return}
+      if(x==='install'){if(installEvt){installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;draw(el)})}
+        else toast('Chrome ⋮ → «Додати на головний екран»')}
+      if(x==='reset'){if(!arm(b,'Ще раз — стерти дані на цьому пристрої'))return;
         const cfg=S.cfg;S=JSON.parse(JSON.stringify(DEF));S.cfg=cfg;save();closeSheet();render();sync()}};
   });
 }
@@ -669,18 +746,18 @@ $('#impF').onchange=async e=>{const f=e.target.files[0];if(!f)return;
 /* ---------- events ---------- */
 let tT;function toast(h){const t=$('#toast');t.innerHTML=h;t.classList.add('on');clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('on'),1800)}
 const A={
-  view:b=>{ui.view=b.dataset.v;render();scrollTo(0,0)},
-  day:b=>{ui.day=b.dataset.d;render()},
-  prev:()=>{if(ui.view==='week')ui.day=addDays(ui.day,-7);else ui.month=monthAdd(ui.month,-1);render()},
-  next:()=>{if(ui.view==='week')ui.day=addDays(ui.day,7);else ui.month=monthAdd(ui.month,1);render()},
-  now:()=>{ui.day=today();ui.month=today().slice(0,7);render()},
+  view:b=>{ui.view=b.dataset.v;if(ui.view==='week')ui.day=today();render();if(ui.view==='week')scrollToDay(ui.day);else scrollTo(0,0)},
+  day:b=>{ui.day=b.dataset.d;render();scrollToDay(ui.day,true)},
+  prev:()=>{if(ui.view==='week')ui.day=addDays(ui.day,-7);else ui.month=monthAdd(ui.month,-1);render();scrollTo(0,0)},
+  next:()=>{if(ui.view==='week')ui.day=addDays(ui.day,7);else ui.month=monthAdd(ui.month,1);render();scrollTo(0,0)},
+  now:()=>{ui.day=today();ui.month=today().slice(0,7);render();if(ui.view==='week')scrollToDay(ui.day,true)},
   month:b=>{ui.month=b.dataset.m;render()},
   allOver:()=>{ui.allOver=!ui.allOver;render()},
   lesson:b=>lessonSheet(b.dataset.id),
   st:b=>{const inTile=b.classList.contains('tile');setStatus(b.dataset.id,b.dataset.st);if(inTile)closeSheet();toast(ic(ST[b.dataset.st]?.i||'check'))},
   mv:()=>$('#mvp').classList.toggle('hidden'),
   mvok:b=>{moveLesson(b.dataset.id,$('#mvD').value,$('#mvT').value);closeSheet()},
-  del:b=>{if(!b.classList.contains('arm')){b.classList.add('arm');setTimeout(()=>b.classList.remove('arm'),2500);return}
+  del:b=>{if(!arm(b,'Ще раз — видалити'))return;
     const l=S.lessons[b.dataset.id];put('lessons',{...l,deleted:true,skip:true});closeSheet();commit()},
   stu:b=>studentSheet(b.dataset.id),
   addStu:()=>studentSheet(),
@@ -698,8 +775,10 @@ fab.onclick=()=>ui.view==='students'?studentSheet():addSheet();
 let tx=0,ty=0;
 mn.addEventListener('touchstart',e=>{tx=e.touches[0].clientX;ty=e.touches[0].clientY},{passive:true});
 mn.addEventListener('touchend',e=>{if(ui.view!=='week')return;const dx=e.changedTouches[0].clientX-tx,dy=e.changedTouches[0].clientY-ty;
-  if(Math.abs(dx)>70&&Math.abs(dy)<50){ui.day=addDays(ui.day,dx<0?1:-1);render()}},{passive:true});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){render();sync()}});
+  if(Math.abs(dx)>80&&Math.abs(dy)<40&&!sh.classList.contains('on')){ui.day=addDays(ui.day,dx<0?7:-7);render();scrollTo(0,0)}},{passive:true});
+let hiddenAt=0;
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hiddenAt=Date.now();return}
+  if(Date.now()-hiddenAt>20*60000&&!sh.classList.contains('on')){ui.day=today();ui.month=today().slice(0,7);render();if(ui.view==='week')scrollToDay(ui.day)}else render();sync()});
 setInterval(()=>{if(!document.hidden){if(!sh.classList.contains('on'))render();}},60000);
 setInterval(()=>{if(!document.hidden&&Object.keys(S.dirty).length)sync()},30000);
 setInterval(()=>{if(!document.hidden)sync()},120000);
@@ -710,7 +789,7 @@ function route(){const m=location.hash.match(/lesson=([^&]+)/);if(m){const id=de
 addEventListener('hashchange',route);
 
 /* ---------- start ---------- */
-ensureGen();render();route();sync();
+migrateIds();ensureGen();render();scrollToDay(ui.day);route();sync();
 if('serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
 </script>
 </body>
