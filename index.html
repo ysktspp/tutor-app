@@ -122,6 +122,14 @@ table.grid{border-collapse:collapse;width:100%}
 .grid td:nth-child(2){width:100%}
 .chip{min-width:34px;height:32px;padding:0 6px;border-radius:9px;background:var(--s);color:var(--sf);font-weight:700;font-size:14px}
 .chip.s-plan{background:transparent;border:1.5px dashed var(--plan);color:var(--fg)}
+.pm{display:flex;align-items:center;justify-content:center;gap:5px;margin:4px 0 0 auto;height:34px;padding:0 10px;border-radius:11px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-size:13px;font-weight:700}
+.pm .i{width:17px;height:17px}
+.pmc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
+.pmc button{min-width:60px;padding:8px 10px;border-radius:14px;background:var(--card);border:2px solid var(--line);color:var(--mut);display:flex;flex-direction:column;align-items:center;text-decoration:line-through}
+.pmc button.on{border-color:var(--acc);background:color-mix(in srgb,var(--acc) 14%,var(--card));color:var(--fg);text-decoration:none}
+.btn.pmb{flex:1;height:64px;flex-direction:column;gap:2px;color:#fff;background:var(--s)}
+.pmb span{display:flex;gap:6px;align-items:center}
+.pmb:disabled{opacity:.4}
 .grid .sum{text-align:right;font-weight:700;white-space:nowrap;padding-left:10px}
 .legend{display:flex;flex-wrap:wrap;gap:10px;margin:12px 4px;color:var(--mut)}
 .legend span{display:inline-flex;align-items:center;gap:4px}
@@ -565,7 +573,8 @@ function vGrid(){
   let rows='';
   for(const id of ids){const s=stu(id),my=ls.filter(l=>l.studentId===id);if(!my.length&&!s.active)continue;
     const st=monthStats(ui.month,id);
-    rows+=`<tr><th><i class="cd" style="background:${s.color}"></i>${esc(s.name)}</th><td><div class="chips">${my.map(l=>`<button class="chip s-${vis(l)}" data-act="lesson" data-id="${l.id}">${pd(l.date).getDate()}</button>`).join('')}</div></td><td class="sum">${money(st.cash+st.fop)}</td></tr>`}
+    const un=st.debt+st.plan;
+    rows+=`<tr><th><i class="cd" style="background:${s.color}"></i>${esc(s.name)}</th><td><div class="chips">${my.map(l=>`<button class="chip s-${vis(l)}" data-act="lesson" data-id="${l.id}">${pd(l.date).getDate()}</button>`).join('')}</div></td><td class="sum">${money(st.cash+st.fop)}${un?`<button class="pm" data-act="payM" data-id="${id}" data-m="${ui.month}" aria-label="Оплата за місяць: ${esc(s.name)}">${ic('wallet')}Оплата</button>`:''}</td></tr>`}
   const t=monthStats(ui.month);
   return `<div class="gwrap"><table class="grid">${rows||`<tr><td><div class="empty">Немає занять у цьому місяці</div></td></tr>`}</table></div>
   <div class="tiles4" style="margin-top:10px">${tilesHtml(t)}</div>${legend()}`;
@@ -677,6 +686,7 @@ function studentSheet(id){
     const d=id&&debtList().find(x=>x.s.id===o.id);
     el.innerHTML=`<div class="sh-h"><span class="av" style="background:${o.color}">${esc((o.name.trim()[0]||'+').toUpperCase())}</span><b>${esc(o.name)||'Новий учень'}</b><button class="ib" data-close>${ic('x')}</button></div>
     ${d?`<button class="pill s-debt" data-act="debt" data-id="${o.id}" style="margin-bottom:10px">${ic('clock')}Борг ${money(d.sum)} ×${d.n}</button>`:''}
+    ${id?`<button class="btn wide" data-act="payM" data-id="${o.id}" data-m="${today().slice(0,7)}" style="margin:0 0 12px;color:var(--acc)">${ic('wallet')}Оплата за місяць</button>`:''}
     <label class="fl" style="margin-bottom:8px"><small>Ім'я</small><input data-s="name" placeholder="Напр. Женя" value="${esc(o.name)}" autocomplete="off"></label>
     <div class="g2"><label class="fl"><small>Ціна за заняття, ₴</small><input type="number" inputmode="numeric" data-s="price" value="${o.price}"></label>
      <label class="fl"><small>Тривалість, хв</small><input type="number" inputmode="numeric" data-s="dur" value="${o.dur}" step="5"></label></div>
@@ -704,6 +714,37 @@ function studentSheet(id){
       if(x==='save'){o.name=o.name.trim();if(!o.name){el.querySelector('[data-s=name]').focus();return}
         if(!o.id)o.id=newStudentId(o.name);
         o.slots=o.slots.filter(sl=>sl.time);saveStudent(o);closeSheet();toast(ic('check'))}};
+  });
+}
+/* оплата за весь місяць: усі неоплачені заняття учня, зайві можна зняти тапом */
+function payMonthSheet(sid,month){
+  const s=stu(sid);let m=month,off=new Set(),undo=null;
+  const open=()=>lessons().filter(l=>l.studentId===sid&&l.date.startsWith(m)&&!l.pay&&(l.status==='planned'||l.status==='done')).sort(byDT);
+  const chosen=()=>open().filter(l=>!off.has(l.id));
+  const sumOf=ls=>ls.reduce((a,l)=>a+(+l.price||0),0);
+  const draw=el=>{
+    const all=open(),ls=chosen(),sum=sumOf(ls),fut=ls.filter(l=>endTs(l)>Date.now()).length;
+    const btn=k=>`<button class="btn pmb s-${k}" data-x="pay" data-p="${k}" ${ls.length?'':'disabled'}><span>${ic(ST[k].i)}${ST[k].t}</span><b>${money(sum)}</b></button>`;
+    el.innerHTML=`<div class="sh-h"><span class="av" style="background:${s.color}">${esc((s.name.trim()[0]||'?').toUpperCase())}</span><b>${esc(s.name)}</b><button class="ib" data-close>${ic('x')}</button></div>
+    <div class="row"><button class="ib" data-x="mon" data-n="-1" aria-label="Попередній місяць">${ic('l')}</button><b style="flex:1;text-align:center">${MN[+m.slice(5)-1]} ${m.slice(0,4)}</b><button class="ib" data-x="mon" data-n="1" aria-label="Наступний місяць">${ic('r')}</button></div>
+    ${undo?`<div class="row" style="margin:8px 0 12px"><span class="pill s-${undo.pay}" style="flex:1">${ic(ST[undo.pay].i)}${ST[undo.pay].t}: ${money(undo.sum)} ×${undo.ls.length}</span><button class="btn" data-x="undo">${ic('undo')}Скасувати</button></div>`:''}
+    ${all.length?`<div class="hint" style="font-size:13px">Тапни дату, якщо її не треба зараховувати</div>
+    <div class="pmc" style="margin-top:8px">${all.map(l=>`<button class="${off.has(l.id)?'':'on'}" data-x="pick" data-id="${l.id}" aria-pressed="${!off.has(l.id)}"><b>${pd(l.date).getDate()} ${MG[pd(l.date).getMonth()]}</b><small>${money(l.price)}</small></button>`).join('')}</div>
+    <div class="stat">Вибрано ${ls.length} з ${all.length}${fut?` · ще не проведено: ${fut}`:''}</div>
+    <div class="row" style="margin-top:10px">${btn('cash')}${btn('fop')}</div>`
+    :`<div class="empty">${undo?'Готово, неоплачених занять немає':'Неоплачених занять немає'}</div>`}`;
+  };
+  openSheet('',el=>{draw(el);sheetRefresh=()=>draw(el);
+    el.onclick=e=>{const b=e.target.closest('[data-x]');if(!b)return;const x=b.dataset.x;
+      if(x==='mon'){m=monthAdd(m,+b.dataset.n);off=new Set();undo=null;draw(el)}
+      if(x==='pick'){const id=b.dataset.id;if(off.has(id))off.delete(id);else off.add(id);draw(el)}
+      if(x==='pay'){const ls=chosen(),pay=b.dataset.p;if(!ls.length)return;
+        undo={pay,sum:sumOf(ls),ls:ls.map(l=>({id:l.id,status:l.status}))};
+        for(const l of ls)put('lessons',{...l,pay,status:endTs(l)<=Date.now()?'done':l.status});
+        commit()}
+      if(x==='undo'&&undo){const u=undo;undo=null;
+        for(const q of u.ls){const l=S.lessons[q.id];if(l&&!l.deleted&&l.pay===u.pay&&(l.status==='planned'||l.status==='done'))put('lessons',{...l,pay:'',status:q.status})}
+        commit()}};
   });
 }
 function debtSheet(sid){
@@ -796,6 +837,7 @@ const A={
   stu:b=>studentSheet(b.dataset.id),
   addStu:()=>studentSheet(),
   debt:b=>debtSheet(b.dataset.id),
+  payM:b=>payMonthSheet(b.dataset.id,b.dataset.m),
   sync:()=>{if(!S.cfg.url)settingsSheet();else sync(true)},
   settings:()=>settingsSheet(),
 };
