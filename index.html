@@ -122,6 +122,12 @@ table.grid{border-collapse:collapse;width:100%}
 .grid td:nth-child(2){width:100%}
 .chip{min-width:34px;height:32px;padding:0 6px;border-radius:9px;background:var(--s);color:var(--sf);font-weight:700;font-size:14px}
 .chip.s-plan{background:transparent;border:1.5px dashed var(--plan);color:var(--fg)}
+.vacb{color:var(--acc)}.vacb .i{color:var(--acc)}
+.wsum .vacb{margin-left:auto}
+.free.vac{display:flex;align-items:center;gap:6px;color:var(--acc);font-weight:600;background:color-mix(in srgb,var(--acc) 10%,transparent);border-radius:12px;padding:8px 10px}
+.free.vac .i{width:16px;height:16px}
+.vrow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:6px 6px 6px 12px;margin-bottom:8px}
+.vrow b{flex:1}.vrow>.i{color:var(--acc)}
 .pm{display:flex;align-items:center;justify-content:center;gap:5px;margin:4px 0 0 auto;height:34px;padding:0 10px;border-radius:11px;background:color-mix(in srgb,var(--acc) 14%,transparent);color:var(--acc);font-size:13px;font-weight:700}
 .pm .i{width:17px;height:17px}
 .pmc{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 6px}
@@ -311,6 +317,7 @@ const P={
  eye:'<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
  copy:'<rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
  chart:'<path d="M3 3v18h18M7 16v-4M12 16V8M17 16v-7"/>',
+ sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
  cd:'<path d="M8 2v4M16 2v4M3 10h18"/><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M10 16l2 2 4-4"/>',
 };
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${P[n]||''}</svg>`;
@@ -356,7 +363,13 @@ function save(){try{localStorage.setItem(LS,JSON.stringify(S))}catch(e){}}
 const ui={view:'week',day:today(),month:today().slice(0,7),allOver:false,sync:S.cfg.url?'':'off'};
 
 const studs=all=>Object.values(S.students).filter(s=>!s.deleted&&(all||s.active)).sort((a,b)=>a.name.localeCompare(b.name,'uk'));
-const lessons=()=>Object.values(S.lessons).filter(l=>!l.deleted);
+const lessons=()=>Object.values(S.lessons).filter(l=>!l.deleted&&l.status!=='vacation');
+/* канікули: запис серед занять (status 'vacation'), щоб синхронізувались без змін у скрипті.
+   date — перший день, movedTo — останній, note — id прихованих занять */
+const vacs=()=>Object.values(S.lessons).filter(l=>!l.deleted&&l.status==='vacation'&&l.movedTo).sort(byDT);
+const inVac=(d,vs=vacs())=>vs.find(v=>v.date<=d&&d<=v.movedTo);
+const vacIds=v=>{try{const a=JSON.parse(v.note||'[]');return Array.isArray(a)?a:[]}catch(e){return[]}};
+const fmtR=(a,b)=>{const x=pd(a),y=pd(b);return a===b?`${x.getDate()} ${MG[x.getMonth()]}`:`${x.getDate()} ${MG[x.getMonth()]} – ${y.getDate()} ${MG[y.getMonth()]}`};
 const stu=id=>S.students[id]||{name:'?',color:'#999',price:0,slots:[]};
 function put(kind,o,keepTs){if(!keepTs)o.updatedAt=Date.now();S[kind][o.id]=o;S.dirty[kind+':'+o.id]=o.updatedAt}
 function commit(){ensureGen();save();render();queueSync();if(sheetRefresh)sheetRefresh()}
@@ -375,7 +388,9 @@ function purgeOrphans(){let ch=false;
   for(const l of lessons()){const s=S.students[l.studentId];if(s&&s.deleted){put('lessons',{...l,deleted:true,skip:true});ch=true}}
   if(ch)save();}
 function ensureGen(){purgeOrphans();
-  const T=today(),m1=T.slice(0,8)+'01',from=m1<addDays(T,-14)?m1:addDays(T,-14),to=addDays(T,(S.cfg.weeks||8)*7);let ch=false;
+  const T=today(),m1=T.slice(0,8)+'01',from=m1<addDays(T,-14)?m1:addDays(T,-14),to=addDays(T,(S.cfg.weeks||8)*7),vs=vacs();let ch=false;
+  // ще не чіпані заняття за розкладом, що прийшли з іншого пристрою на дні канікул
+  if(vs.length)for(const l of lessons())if(l.id[0]==='g'&&l.updatedAt===1&&l.status==='planned'&&!l.pay&&inVac(l.date,vs)){put('lessons',{...l,deleted:true,skip:false});ch=true}
   for(const s of studs()){
     for(const sl of s.slots||[]){
       let d=sl.from&&sl.from>from?sl.from:from;
@@ -383,6 +398,7 @@ function ensureGen(){purgeOrphans();
       for(;d<=to;d=addDays(d,7)){
         const id='g'+s.id+'_'+slotKey(sl)+'_'+d.replace(/-/g,'');
         const ex=S.lessons[id];
+        if(vs.length&&inVac(ex?ex.date:d,vs))continue;
         if(!ex){
           S.lessons[id]={id,studentId:s.id,date:d,time:sl.time,dur:+sl.dur||60,status:'planned',pay:'',price:s.price,note:'',movedFrom:'',movedTo:'',skip:false,deleted:false,updatedAt:1};
           S.dirty['lessons:'+id]=1;ch=true;
@@ -454,6 +470,29 @@ function saveStudent(ns){
     else if(old&&old.price!==ns.price&&l.price===old.price)put('lessons',{...l,price:ns.price});
   }
   S.lastPrice=ns.price;commit();
+}
+
+const vacHits=(a,b)=>lessons().filter(l=>l.date>=a&&l.date<=b&&l.status==='planned');
+function addVacation(a,b){
+  const ls=vacHits(a,b).filter(l=>!l.pay);
+  for(const l of ls)put('lessons',{...l,deleted:true,skip:false});
+  put('lessons',{id:uid('v'),studentId:'_vac',date:a,time:'00:00',dur:0,status:'vacation',pay:'',price:0,note:JSON.stringify(ls.map(l=>l.id)),movedFrom:'',movedTo:b,skip:false,deleted:false});
+  commit();return ls.length;
+}
+function delVacation(id){
+  const v=S.lessons[id];if(!v)return;
+  put('lessons',{...v,deleted:true,skip:true});
+  const vs=vacs();
+  for(const lid of vacIds(v)){
+    const l=S.lessons[lid];if(!l||!l.deleted||l.skip)continue;
+    const o=inVac(l.date,vs);
+    if(o){const ids=vacIds(o);if(!ids.includes(lid))put('lessons',{...o,note:JSON.stringify([...ids,lid])});continue}
+    const s=S.students[l.studentId];if(!s||s.deleted||!s.active)continue;
+    const pre='g'+s.id+'_',gen=lid.startsWith(pre);
+    if(gen&&!s.slots.some(sl=>slotKey(sl)===lid.slice(pre.length,-9)))continue;
+    put('lessons',{...l,deleted:false,price:gen?s.price:l.price});
+  }
+  commit();
 }
 
 /* ---------- sync ---------- */
@@ -550,11 +589,11 @@ function vWeek(){
   const got=wk.filter(l=>l.pay&&l.status!=='moved'&&l.status!=='cancelled').reduce((a,l)=>a+l.price,0);
   const debt=wk.filter(l=>l.status==='done'&&!l.pay).reduce((a,l)=>a+l.price,0);
   const plan=wk.filter(l=>l.status==='planned'&&!l.pay).reduce((a,l)=>a+l.price,0);
-  h+=`<div class="wsum"><span class="pill s-cash">${ic('check')}${money(got)}</span>${debt?`<span class="pill s-debt">${ic('clock')}${money(debt)}</span>`:''}${plan?`<span class="pill s-plan">${ic('circle')}${money(plan)}</span>`:''}</div>`;
+  h+=`<div class="wsum"><span class="pill s-cash">${ic('check')}${money(got)}</span>${debt?`<span class="pill s-debt">${ic('clock')}${money(debt)}</span>`:''}${plan?`<span class="pill s-plan">${ic('circle')}${money(plan)}</span>`:''}<button class="pill vacb" data-act="vac">${ic('sun')}Канікули</button></div>`;
   h+='<div class="week">';
   for(let i=0;i<7;i++){const d=addDays(ws,i),ls=all.filter(l=>l.date===d).sort(byDT),dd=pd(d);
     h+=`<section class="wd ${d===T?'today':''} ${d<T?'past':''}" id="d-${d}"><div class="wdh"><b>${DOW[i]}</b><span>${dd.getDate()} ${MG[dd.getMonth()]}</span></div>
-    ${ls.length?ls.map(l=>card(l,false)).join(''):'<div class="free">вільно</div>'}</section>`}
+    ${ls.length?ls.map(l=>card(l,false)).join(''):inVac(d)?`<div class="free vac">${ic('sun')}Канікули</div>`:'<div class="free">вільно</div>'}</section>`}
   return h+'</div>';
 }
 function monthStats(pref,sid){
@@ -575,8 +614,8 @@ function vGrid(){
     const st=monthStats(ui.month,id);
     const un=st.debt+st.plan;
     rows+=`<tr><th><i class="cd" style="background:${s.color}"></i>${esc(s.name)}</th><td><div class="chips">${my.map(l=>`<button class="chip s-${vis(l)}" data-act="lesson" data-id="${l.id}">${pd(l.date).getDate()}</button>`).join('')}</div></td><td class="sum">${money(st.cash+st.fop)}${un?`<button class="pm" data-act="payM" data-id="${id}" data-m="${ui.month}" aria-label="Оплата за місяць: ${esc(s.name)}">${ic('wallet')}Оплата</button>`:''}</td></tr>`}
-  const t=monthStats(ui.month);
-  return `<div class="gwrap"><table class="grid">${rows||`<tr><td><div class="empty">Немає занять у цьому місяці</div></td></tr>`}</table></div>
+  const t=monthStats(ui.month),vm=vacs().filter(v=>v.date.slice(0,7)<=ui.month&&v.movedTo.slice(0,7)>=ui.month);
+  return `<div class="wsum"><button class="pill vacb" data-act="vac">${ic('sun')}Канікули${vm.length?': '+vm.map(v=>fmtR(v.date,v.movedTo)).join(', '):''}</button></div><div class="gwrap"><table class="grid">${rows||`<tr><td><div class="empty">Немає занять у цьому місяці</div></td></tr>`}</table></div>
   <div class="tiles4" style="margin-top:10px">${tilesHtml(t)}</div>${legend()}`;
 }
 function tilesHtml(t){
@@ -747,6 +786,28 @@ function payMonthSheet(sid,month){
         commit()}};
   });
 }
+function vacSheet(){
+  const T=today();let a=ui.view==='week'&&ui.day>T?ui.day:T,b=addDays(a,7);
+  const draw=el=>{
+    const hits=a&&b&&a<=b?vacHits(a,b):null,n=hits?hits.filter(l=>!l.pay).length:0,paid=hits?hits.length-n:0;
+    const vs=vacs().filter(v=>v.movedTo>=addDays(T,-60));
+    el.innerHTML=`<div class="sh-h">${ic('sun')}<b>Канікули</b><button class="ib" data-close>${ic('x')}</button></div>
+    ${vs.map(v=>`<div class="vrow">${ic('sun')}<b>${fmtR(v.date,v.movedTo)}</b><button class="ib danger" data-x="del" data-id="${v.id}" aria-label="Прибрати канікули">${ic('trash')}</button></div>`).join('')}
+    ${vs.length?'<div class="hint" style="margin-bottom:10px">Якщо прибрати канікули, приховані заняття повернуться в розклад.</div>':''}
+    <div class="lbl">${ic('plus')}Нові канікули</div>
+    <div class="g2"><label class="fl"><small>Перший день</small><input type="date" data-v="a" value="${a}"></label>
+     <label class="fl"><small>Останній день</small><input type="date" data-v="b" value="${b}"></label></div>
+    <div class="stat ${hits?'':'err'}" style="margin-top:10px">${!hits?'Останній день має бути не раніше за перший':n?`Зникне занять: ${n}`:'Неоплачених занять у ці дні немає. Нові за розкладом не з’являться.'}${paid?`<br>Уже оплачені лишаться: ${paid}`:''}</div>
+    <button class="btn pri wide" data-x="add" ${hits?'':'disabled style="opacity:.4"'}>${ic('check')}Поставити канікули</button>`;
+  };
+  openSheet('',el=>{draw(el);sheetRefresh=()=>{if(!el.contains(document.activeElement)||document.activeElement.tagName!=='INPUT')draw(el)};
+    el.addEventListener('change',e=>{const k=e.target.dataset.v;if(!k)return;
+      if(k==='a'){a=e.target.value;if(a&&b&&b<a)b=a}else b=e.target.value;draw(el)});
+    el.onclick=e=>{const t=e.target.closest('[data-x]');if(!t)return;
+      if(t.dataset.x==='del'){if(!arm(t,'Ще раз — прибрати'))return;delVacation(t.dataset.id);toast(ic('undo'))}
+      if(t.dataset.x==='add'&&a&&b&&a<=b){const n=addVacation(a,b);closeSheet();toast(ic('sun')+'−'+n)}};
+  });
+}
 function debtSheet(sid){
   const s=stu(sid);
   const draw=el=>{const d=debtList().find(x=>x.s.id===sid);
@@ -837,6 +898,7 @@ const A={
   stu:b=>studentSheet(b.dataset.id),
   addStu:()=>studentSheet(),
   debt:b=>debtSheet(b.dataset.id),
+  vac:()=>vacSheet(),
   payM:b=>payMonthSheet(b.dataset.id,b.dataset.m),
   sync:()=>{if(!S.cfg.url)settingsSheet();else sync(true)},
   settings:()=>settingsSheet(),
